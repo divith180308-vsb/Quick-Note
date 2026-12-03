@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quick Note</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f4ff;
+            color: #25254a;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6c63ff, #a18aff);
+            color: white;
+            padding: 35px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        header p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        main {
+            max-width: 700px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .note-form, .saved-note {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            padding: 15px;
+            border: 1px solid #d6d6e7;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #6c63ff;
+        }
+
+        .counter {
+            text-align: right;
+            color: #777;
+            font-size: 13px;
+            margin: 8px 0 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .save-btn {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #5148e5;
+        }
+
+        .saved-note p {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .note-date {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .delete-btn {
+            background: #ffe5e5;
+            color: #c62828;
+            margin-top: 10px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Quick Note</h1>
+        <p>Capture your ideas, keep your plans, and never lose a thought again.</p>
+    </header>
+
+    <main>
+
+        <section class="note-form">
+            <h2>Create a note</h2>
+            <p>What's on your mind today?</p>
+
+            <form method="POST" action="{{ url_for('index') }}">
+
+                <textarea
+                    id="note"
+                    name="note"
+                    maxlength="5000"
+                    placeholder="Write your thoughts here..."
+                    required
+                ></textarea>
+
+                <div class="counter">
+                    <span id="count">0</span> / 5000
+                </div>
+
+                <button type="submit" class="save-btn">
+                    + Save my note →
+                </button>
+
+            </form>
+        </section>
+
+        <section>
+            <h2>Your saved notes</h2>
+
+            {% if notes %}
+
+                {% for note in notes %}
+
+                    <article class="saved-note">
+
+                        <p>{{ note['content'] }}</p>
+
+                        <div class="note-date">
+                            {{ note['created_at'] }}
+                        </div>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('delete_note', note_id=note['id']) }}"
+                        >
+                            <button type="submit" class="delete-btn">
+                                Delete note
+                            </button>
+                        </form>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty">
+                    No notes yet. Create your first note!
+                </div>
+
+            {% endif %}
+        </section>
+
+    </main>
+
+    <script>
+        const noteInput = document.getElementById("note");
+        const counter = document.getElementById("count");
+
+        function updateCounter() {
+            counter.textContent = noteInput.value.length;
+        }
+
+        noteInput.addEventListener("input", updateCounter);
+
+        updateCounter();
+    </script>
+
+</body>
+</html>
